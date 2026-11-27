@@ -5,7 +5,7 @@ Give opencode the same ollama prefix-cache benefit the omp/pi extension gets
 natively: a self-contained OpenAI-compatible loopback proxy that stabilizes
 prompt bytes before they reach ollama, plus `/ollama-usage`.
 
-## Current (v1.0.0, HEAD `2bd2eb3`, public `dumbzombies/ollama-cache-opencode`, branch `main`)
+## Current (v1.0.0, public `dumbzombies/ollama-cache-opencode`, branch `main`, code as of `2bd2eb3` — later commits here only touch this bank)
 
 `plugins/ollama-cache.ts` binds `127.0.0.1:${OLLAMA_OC_PORT ?? 11500}` at module
 load (opencode evaluates plugin modules at startup and never calls the exported

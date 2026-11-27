@@ -84,3 +84,10 @@
   writes `"attachment": false`. That is a capability gap shared with the vibe
   sibling (`mistral-vibe-opencode` writes `attachment` per model), so filling it
   is a feature, not an alignment fix — leave it until a vision tag needs it.
+
+## 2026-11-27 (3) — sync hygiene: do not record a HEAD you are about to move
+
+- `state.md` had `HEAD <sha>`, but writing that file is a commit, so the recorded
+  sha was always one behind. Now: **"code as of `<sha>` — later commits here only
+  touch this bank"**, which stays true.
+- No source changed; `bun test` 17/17 and `bash -n` clean.
