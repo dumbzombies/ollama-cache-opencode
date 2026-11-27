@@ -57,3 +57,30 @@
 - **The usage script trusts the published port only if `/healthz` answers with
   our `service`** — the state file outlives a killed session, and a stale port
   would otherwise be reported as a live proxy.
+
+## 2026-11-27 (2) — published; piped install; family alignment
+
+- **Published:** `dumbzombies/ollama-cache-opencode`, public, default branch
+  `main` (renamed from `master` before the first push so the `curl | bash` URL
+  and the README clone URL resolve).
+- **Piped install added.** The installer was clone-only
+  (`die "run this from the repo clone"`), which is the one install path the
+  mistral-vibe sibling offers and this one did not. It now mirrors
+  `mistral-vibe-opencode/install.sh`: `stage="$here"`, and when no
+  `plugins/ollama-cache.ts` sits beside the script it clones the repo
+  (`OLLAMA_CACHE_OC_REPO` override) into a `mktemp -d` with an `EXIT` trap.
+  **Gotcha:** the provider-merge step also referenced `$here/opencode.jsonc.example`
+  — after staging it must read `$stage/opencode.jsonc.example`, or the piped
+  path fails at the last step with "no such file" while every earlier step
+  reported `ok`.
+- **Verified the piped path for real,** not just `bash -n`: fetched the raw
+  `main/install.sh`, ran `--dry-run` (writes nothing, prints the fetch), then a
+  real run against a stub ollama — provider block merged with the probed model.
+- **`package.json` gained `homepage` + `repository`** and `.gitignore` gained
+  `.DS_Store`, matching the vibe trio's files.
+- **Vision is not modelled here:** unlike `ollama-cache-pi` (which stores
+  `input: ["text","image"]` per model and had a mirror-parsing bug for it),
+  this port's `OllamaModel` has no vision field and the provider example always
+  writes `"attachment": false`. That is a capability gap shared with the vibe
+  sibling (`mistral-vibe-opencode` writes `attachment` per model), so filling it
+  is a feature, not an alignment fix — leave it until a vision tag needs it.
