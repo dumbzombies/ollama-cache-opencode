@@ -1,0 +1,20 @@
+{
+  "name": "ollama-cache-opencode",
+  "version": "1.0.0",
+  "description": "Ollama prefix-cache maximizer for opencode: loopback rewrite proxy, /ollama-usage",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["opencode-plugin", "ollama", "prefix-cache"],
+  "homepage": "https://github.com/dumbzombies/ollama-cache-opencode",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dumbzombies/ollama-cache-opencode.git"
+  },
+  "files": ["plugins", "commands", "bin"],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}
