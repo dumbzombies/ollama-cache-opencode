@@ -7,17 +7,20 @@
 #   3. /ollama-usage command + the state script on PATH
 #
 #   ./install.sh                      # from a clone, into ~/.config/opencode
+#   curl -fsSL https://raw.githubusercontent.com/dumbzombies/ollama-cache-opencode/main/install.sh | bash
 #   OPENCODE_CONFIG_DIR=… ./install.sh
 #   OLLAMA_USAGE_BIN=… ./install.sh   # where ollama-usage lands
 #   OLLAMA_BASE_URL=… ./install.sh    # probe another ollama server
+#   OLLAMA_CACHE_OC_REPO=…            # fetch another source (fork, pin)
 #   ./install.sh --dry-run            # print the plan, write nothing
 set -eu
 self="${BASH_SOURCE[0]:-}"
 if [ -n "$self" ] && [ -f "$self" ]; then
   here="$(cd "$(dirname "$self")" && pwd)"
 else
-  here=""
+  here=""   # piped: everything is fetched below
 fi
+repo="${OLLAMA_CACHE_OC_REPO:-https://github.com/dumbzombies/ollama-cache-opencode}"
 cfg="${OPENCODE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/opencode}"
 bin="${OLLAMA_USAGE_BIN:-$HOME/.local/bin}"
 ollama="${OLLAMA_BASE_URL:-http://127.0.0.1:11434}"
@@ -47,15 +50,30 @@ install_file() {
 }
 
 [ -d "$cfg" ] || die "opencode config dir not found: $cfg (create it, or set OPENCODE_CONFIG_DIR)"
-[ -n "$here" ] && [ -f "$here/plugins/ollama-cache.ts" ] || die "run this from the repo clone (plugins/ollama-cache.ts not found)"
+
+# `curl | bash` has no checkout beside it, so fetch one. A clone uses its own
+# files, which keeps a local edit installable without a push.
+cleanup=""
+stage="$here"
+if [ -z "$stage" ] || [ ! -f "$stage/plugins/ollama-cache.ts" ]; then
+  stage="$(mktemp -d)"
+  cleanup="$stage"
+  if [ "$DRY" = 1 ]; then
+    note "would fetch $repo into $stage"
+  else
+    git clone --depth 1 "$repo" "$stage/repo" >/dev/null 2>&1 || die "could not fetch $repo"
+    stage="$stage/repo"
+  fi
+fi
+trap '[ -n "$cleanup" ] && rm -rf "$cleanup"' EXIT
 
 step "plugin -> $cfg/plugins"
-install_file "$here/plugins/ollama-cache.ts" "$cfg/plugins/ollama-cache.ts"
+install_file "$stage/plugins/ollama-cache.ts" "$cfg/plugins/ollama-cache.ts"
 ok "$cfg/plugins/ollama-cache.ts"
 
 step "command -> $cfg/command"
-install_file "$here/commands/ollama-usage.md" "$cfg/command/ollama-usage.md"
-install_file "$here/bin/ollama-usage.sh" "$bin/ollama-usage"
+install_file "$stage/commands/ollama-usage.md" "$cfg/command/ollama-usage.md"
+install_file "$stage/bin/ollama-usage.sh" "$bin/ollama-usage"
 [ "$DRY" = 1 ] || chmod +x "$bin/ollama-usage"
 ok "$bin/ollama-usage"
 
@@ -67,7 +85,7 @@ fi
 if [ "$DRY" = 1 ]; then
   note "would merge provider.ollama-cache into $conf (models from the proxy on ${OLLAMA_OC_PORT:-11500}, else $ollama)"
 else
-  python3 - "$conf" "$here/opencode.jsonc.example" "$ollama" "${OLLAMA_OC_PORT:-11500}" <<'PY'
+  python3 - "$conf" "$stage/opencode.jsonc.example" "$ollama" "${OLLAMA_OC_PORT:-11500}" <<'PY'
 import json, shutil, sys, urllib.error, urllib.request
 
 conf, example, ollama, oc_port = sys.argv[1], sys.argv[2], sys.argv[3].rstrip("/"), sys.argv[4]

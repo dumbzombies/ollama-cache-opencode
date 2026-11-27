@@ -346,7 +346,6 @@ export function displayName(id: string): string {
 	}
 	const joined = words
 		.join(" ")
-		.replace(/\bGPT OSS\b/, "GPT-OSS")
 		.replace(/\bGPT OSS\b/g, "GPT-OSS");
 	return joined ? `${joined}${suffix}` : id;
 }
